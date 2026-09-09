@@ -11,11 +11,10 @@ RUN apt-get install -y curl vim
 # Chris: I'm adding this to debug
 RUN apt-get -y install sudo
 
-RUN mkdir /app/data
+RUN mkdir -p /app/data
 RUN chmod -R 777 /app/data
 
 # Chris: just testing something with version 0.6.1 - broke artifactory so will just use local builds for now. What could go wrong?
-# Patrick: updating the version to 0.6.2 per the modified source. The jar is placed in releases directory.
 COPY releases/paymentservicejava-0.6.2.jar /app/paymentservice.jar
 
 WORKDIR /app
@@ -26,8 +25,8 @@ ENV DD_PROFILING_ENABLED=true
 ENV DD_LOGS_INJECTION=true
  
 ENV JAVA_OPTS=-javaagent:dd-java-agent.jar
-ENV CTHULHU_URL=${CTULHU_URL}
 
 WORKDIR /app
-ENTRYPOINT ["java","-jar","/app/paymentservice.jar"]
+ENTRYPOINT ["java","--add-opens","java.base/java.lang=ALL-UNNAMED","--add-opens","java.base/java.util=ALL-UNNAMED","-jar","/app/paymentservice.jar"]
 EXPOSE 9090
+EXPOSE 8881
